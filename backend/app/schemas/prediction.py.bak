@@ -1,0 +1,38 @@
+"""Schemas Pydantic : validation des entrees et structure des reponses."""
+from urllib.parse import urlparse
+
+from pydantic import BaseModel, Field, field_validator
+
+MAX_URL_LENGTH = 2048
+
+
+class PredictRequest(BaseModel):
+    url: str = Field(..., examples=["https://example.com"])
+
+    @field_validator("url")
+    @classmethod
+    def validate_url(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("L'URL ne peut pas etre vide.")
+        if len(value) > MAX_URL_LENGTH:
+            raise ValueError(f"URL trop longue (maximum {MAX_URL_LENGTH} caracteres).")
+        if any(c.isspace() or ord(c) < 32 for c in value):
+            raise ValueError("L'URL ne doit contenir ni espace ni caractere de controle.")
+        try:
+            parsed = urlparse(value)
+        except ValueError:
+            raise ValueError("URL mal formee.")
+        if parsed.scheme not in ("http", "https"):
+            raise ValueError("L'URL doit commencer par http:// ou https://")
+        if not parsed.netloc:
+            raise ValueError("L'URL ne contient pas de nom de domaine.")
+        return value
+
+
+class PredictResponse(BaseModel):
+    url: str
+    prediction: int = Field(..., description="0 = Normal, 1 = Malicious")
+    label: str
+    probability: float = Field(..., description="Probabilite (sortie du modele) que l'URL soit malveillante")
+    features: dict[str, int]

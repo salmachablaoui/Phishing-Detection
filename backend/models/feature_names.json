@@ -1,0 +1,18 @@
+[
+    "hostname_length",
+    "path_length",
+    "fd_length",
+    "count-",
+    "count@",
+    "count?",
+    "count%",
+    "count.",
+    "count=",
+    "count-http",
+    "count-https",
+    "count-www",
+    "count-digits",
+    "count-letters",
+    "count_dir",
+    "use_of_ip"
+]
